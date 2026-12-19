@@ -242,31 +242,40 @@
     S.beginPath();S.moveTo(wx+ww*0.5,wy);S.lineTo(wx+ww*0.5,wy+wh);
     S.moveTo(wx,wy+wh*0.5);S.lineTo(wx+ww,wy+wh*0.5);S.stroke();
 
-    /* ---- steps ---- */
-    for(var s=N-1;s>=0;s--){
-      var st2=stepAt(g,s);
-      var riserH=g.stepH*0.95;
-      /* front face */
-      var fg=S.createLinearGradient(0,st2.y,0,st2.y+riserH);
-      fg.addColorStop(0,'#5d4326');fg.addColorStop(1,'#33230f');
-      S.fillStyle=fg;
-      S.fillRect(st2.x0,st2.y,st2.x1-st2.x0,riserH);
-      /* grain */
-      S.strokeStyle='rgba(30,20,10,.35)';S.lineWidth=1;
-      for(var gr=1;gr<4;gr++){
-        var gy=st2.y+riserH*gr/4;
-        S.beginPath();S.moveTo(st2.x0,gy);S.lineTo(st2.x1,gy);S.stroke();
-      }
-      /* tread (top surface) */
-      var tg=S.createLinearGradient(0,st2.y-g.stepH*0.16,0,st2.y);
-      tg.addColorStop(0,'#a1784a');tg.addColorStop(1,'#7a5730');
+    /* ---- the staircase as one solid body ---- */
+    var stepH=g.stepH, stepW=g.stepW, bx=g.baseX, by=g.baseY;
+    S.beginPath();
+    S.moveTo(bx,by);
+    for(var si=0;si<N;si++){
+      var sx0=bx+si*stepW, sy=by-si*stepH;
+      S.lineTo(sx0,sy-stepH);              /* riser up */
+      S.lineTo(sx0+stepW,sy-stepH);        /* tread across */
+    }
+    var topX=bx+N*stepW, topY=by-(N-1)*stepH-stepH;
+    S.lineTo(topX,by);
+    S.closePath();
+    var bodyG=S.createLinearGradient(0,topY,0,by);
+    bodyG.addColorStop(0,'#6b4b29');bodyG.addColorStop(0.5,'#523619');bodyG.addColorStop(1,'#2f1e0d');
+    S.fillStyle=bodyG;S.fill();
+    S.strokeStyle='rgba(18,12,6,.7)';S.lineWidth=2;S.stroke();
+
+    /* treads: light top edges + nosing shadow */
+    for(var ti=0;ti<N;ti++){
+      var tx0=bx+ti*stepW, ty=by-ti*stepH-stepH;
+      var tg=S.createLinearGradient(0,ty-H*0.020,0,ty+H*0.006);
+      tg.addColorStop(0,'#b0854f');tg.addColorStop(1,'#7a5730');
       S.fillStyle=tg;
-      S.fillRect(st2.x0,st2.y-g.stepH*0.16,st2.x1-st2.x0,g.stepH*0.16);
-      S.fillStyle='rgba(255,236,190,.22)';
-      S.fillRect(st2.x0,st2.y-g.stepH*0.16,st2.x1-st2.x0,H*0.004);
-      /* nosing shadow */
-      S.fillStyle='rgba(0,0,0,.30)';
-      S.fillRect(st2.x0,st2.y,st2.x1-st2.x0,H*0.004);
+      S.fillRect(tx0,ty-H*0.018,stepW,H*0.020);
+      S.fillStyle='rgba(255,238,196,.26)';
+      S.fillRect(tx0,ty-H*0.018,stepW,H*0.004);
+      S.fillStyle='rgba(0,0,0,.32)';
+      S.fillRect(tx0,ty+H*0.002,stepW,H*0.006);
+      /* riser grain */
+      S.strokeStyle='rgba(30,20,10,.28)';S.lineWidth=1;
+      for(var gr=1;gr<3;gr++){
+        var gy=ty+H*0.006+(stepH-H*0.006)*gr/3;
+        S.beginPath();S.moveTo(tx0,gy);S.lineTo(tx0+stepW,gy);S.stroke();
+      }
     }
 
     /* ---- lamp light pools (before lamps) ---- */
@@ -287,25 +296,27 @@
     });
 
     /* ---- railing ---- */
-    var last=stepAt(g,N-1);
-    var rx0=g.baseX-W*0.01, ry0=g.baseY-H*0.10;
-    var rx1=last.x1, ry1=last.y-H*0.10;
-    S.strokeStyle='rgba(0,0,0,.30)';S.lineWidth=Math.max(3,W*0.006);
-    S.beginPath();S.moveTo(rx0+W*0.008,ry0+H*0.008);S.lineTo(rx1+W*0.008,ry1+H*0.008);S.stroke();
-    S.strokeStyle='#4a5058';S.lineWidth=Math.max(4,W*0.008);
-    S.beginPath();S.moveTo(rx0,ry0);S.lineTo(rx1,ry1);S.stroke();
-    S.strokeStyle='rgba(255,255,255,.10)';S.lineWidth=2;
-    S.beginPath();S.moveTo(rx0,ry0-H*0.004);S.lineTo(rx1,ry1-H*0.004);S.stroke();
-    for(var b=0;b<=N;b++){
-      var s4=stepAt(g,Math.min(N-1,b));
-      var bx=s4.x0+g.stepW*0.12;
-      var byT=s4.y-g.stepH*0.16;
-      var byH=ry0+(ry1-ry0)*((bx-rx0)/(rx1-rx0));
-      S.strokeStyle='#3f454c';S.lineWidth=Math.max(2.4,W*0.004);
-      S.beginPath();S.moveTo(bx,byT);S.lineTo(bx,byH);S.stroke();
-      S.strokeStyle='rgba(255,255,255,.08)';S.lineWidth=1;
-      S.beginPath();S.moveTo(bx-W*0.0015,byT);S.lineTo(bx-W*0.0015,byH);S.stroke();
+    var rp=[];
+    for(var bi=0;bi<N;bi++){
+      var rx=bx+bi*stepW+stepW*0.14;
+      var ryBase=by-bi*stepH-stepH-H*0.018;
+      rp.push({x:rx,yBase:ryBase,yTop:ryBase-H*0.30});
     }
+    /* posts */
+    rp.forEach(function(pp){
+      S.strokeStyle='#3d434a';S.lineWidth=Math.max(3,W*0.005);
+      S.beginPath();S.moveTo(pp.x,pp.yBase);S.lineTo(pp.x,pp.yTop);S.stroke();
+      S.strokeStyle='rgba(255,255,255,.10)';S.lineWidth=1.4;
+      S.beginPath();S.moveTo(pp.x-W*0.0016,pp.yBase);S.lineTo(pp.x-W*0.0016,pp.yTop);S.stroke();
+    });
+    /* handrail */
+    var h0=rp[0], h1=rp[rp.length-1];
+    S.strokeStyle='rgba(0,0,0,.35)';S.lineWidth=Math.max(5,W*0.010);
+    S.beginPath();S.moveTo(h0.x+W*0.004,h0.yTop+H*0.008);S.lineTo(h1.x+W*0.004,h1.yTop+H*0.008);S.stroke();
+    S.strokeStyle='#5b636c';S.lineWidth=Math.max(6,W*0.011);S.lineCap='round';
+    S.beginPath();S.moveTo(h0.x,h0.yTop);S.lineTo(h1.x,h1.yTop);S.stroke();
+    S.strokeStyle='rgba(255,255,255,.16)';S.lineWidth=2;
+    S.beginPath();S.moveTo(h0.x,h0.yTop-H*0.006);S.lineTo(h1.x,h1.yTop-H*0.006);S.stroke();
 
     /* ---- lamps ---- */
     lamps.forEach(function(lp){
