@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eng Amer Karim — سلم | سلم عمارة بالليل</title>
+<meta name="description" content="سلم خشب في عمارة بالليل، ولمبة على كل درجة: ولّع أو اطفي وعدّ النور الشغال. مشروع تفاعلي من Amer Karim.">
+<style>
+  :root{--ink:#f5f0e6;--dim:#b0a692;--lamp:#f0c778;--line:#2b2620}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#090807;color:var(--ink);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased}
+  header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:rgba(9,8,7,.87);backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.4px}
+  .brand small{display:block;font-weight:400;color:var(--dim);font-size:11px;letter-spacing:0}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:6px 11px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+  nav button:hover{color:var(--ink);border-color:var(--line)}
+  nav button.on{background:var(--lamp);color:#231a09;font-weight:700}
+  main{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+  section{display:none;animation:fade .35s ease}
+  section.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:clamp(26px,5vw,40px);margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:clamp(19px,3.4vw,26px);margin:26px 0 8px}
+  p.lead{color:var(--dim);margin:0 0 16px;max-width:64ch}
+  .muted{color:var(--dim);font-size:14px}
+  .stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid #332d26;box-shadow:0 18px 44px rgba(0,0,0,.68)}
+  #scene{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+  .hud{position:absolute;inset-inline-start:12px;bottom:10px;display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+  .hud span{background:rgba(9,8,7,.78);border:1px solid #3b342c;padding:4px 10px;border-radius:999px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:#1a1713;border:1px solid #3b342c;color:var(--ink);padding:9px 15px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+  button.act:hover{border-color:var(--lamp);color:#fff}
+  button.act.primary{background:var(--lamp);color:#231a09;border-color:var(--lamp);font-weight:700}
+  .list{list-style:none;padding:0;margin:12px 0 0}
+  .list li{border-bottom:1px solid var(--line);padding:9px 2px;display:flex;gap:12px;align-items:baseline}
+  .list .t{color:var(--dim);font-size:12px;min-width:58px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#15120f}
+  .card h3{margin:0 0 6px;font-size:15px;color:var(--lamp)}
+  .card p{margin:0;color:var(--dim);font-size:13.5px}
+  footer{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;color:var(--dim);font-size:13px}
+  .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:86vw;background:#f4eee2;color:#1d1710;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60}
+  .toast.on{opacity:1;transform:none}
+  @media (max-width:560px){header.top{padding:10px 12px}nav button{padding:5px 9px;font-size:12px}main{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Eng Amer Karim<small>سلم · عمارة بالليل</small></div>
+  <nav>
+    <button data-go="s-stair" class="on">السلم</button>
+    <button data-go="s-light">النور</button>
+    <button data-go="s-log">السجل</button>
+    <button data-go="s-about">عن الموقع</button>
+  </nav>
+</header>
+<main>
+  <section id="s-stair" class="on">
+    <h1>سلم</h1>
+    <p class="lead">سلم خشب في عمارة في نص الليل، وعلى كل درجة لمبة صغيرة. دوس على اللمبة تولّع أو تطفي، والدرجة بتنوّر حوالين نفسها. العدّاد فوق لازم يطابق عدد اللمبات الولّاعة فعلًا.</p>
+    <div class="stage">
+      <canvas id="scene" width="1040" height="520" aria-label="سلم خشب بلمبات في عمارة بالليل"></canvas>
+      <div class="hud">
+        <span id="hudOn">نور شغال: 0</span>
+        <span id="hudOff">مطفي: 6</span>
+        <span id="hudSteps">درجات: 6</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="act primary" id="btnAll">ولّع الكل</button>
+      <button class="act" id="btnNone">اطفي الكل</button>
+      <button class="act" id="btnSound">شغّل الصوت</button>
+    </div>
+    <p class="muted" id="hint">دوس على اللمبة نفسها فوق الدرجة. اللمبة اللي تولّع بتعمل دايرة نور على الحيطة والدرجة.</p>
+  </section>
+  <section id="s-light">
+    <h1>النور</h1>
+    <p class="lead">كل لمبة ليها حالة واحدة: ولّاعة أو مطفية. الرقم اللي فوق بيتحسب من حالات اللمبات نفسها كل مرة.</p>
+    <div class="cards">
+      <div class="card"><h3>نور شغال</h3><p>عدد اللمبات الولّاعة دلوقتي، من ٠ لـ٦.</p></div>
+      <div class="card"><h3>مطفي</h3><p>٦ ناقص الولّاعة. المجموع دايمًا ٦، ولو الرقمين اختلفوا يبقى فيه باج.</p></div>
+      <div class="card"><h3>السجل</h3><p>سطر واحد لكل دوسة على لمبة، فيه الرقمين في اللحظة دي.</p></div>
+    </div>
+  </section>
+  <section id="s-log">
+    <h1>السجل</h1>
+    <p class="lead">كل لمبة تولّع أو تطفي بتتكتب هنا بالوقت.</p>
+    <p class="muted" id="logCount">سطور السجل: 0</p>
+    <ul class="list" id="logList"><li class="muted" id="logEmpty">لسه ما لمستش لمبة.</li></ul>
+    <div class="row"><button class="act" id="btnWipe">امسح السجل</button></div>
+  </section>
+  <section id="s-about">
+    <h1>عن الموقع</h1>
+    <p class="lead">الموقع ده HTML و CSS و JavaScript بس، من غير مكتبات ومن غير صور. السلم والدرجات والدرابزين واللمبات كله مرسوم على canvas.</p>
+    <p class="muted">عمل: Eng Amer Karim.</p>
+    <div class="cards">
+      <div class="card"><h3>ليه سلم؟</h3><p>لأن سلم العمارة في نص الليل بتبقى فيه لمبة واحدة شغالة، وصوت خطوة واحدة، وسكوت طويل.</p></div>
+      <div class="card"><h3>إزاي بيشتغل</h3><p>كل لمبة ليها حالة، والنور والظل بيتحسبوا من الحالة كل فريم.</p></div>
+      <div class="card"><h3>الأرقام</h3><p>العدّاد والسجل من نفس الحالة.</p></div>
+    </div>
+    <footer>Eng Amer Karim — سلم. اتعمل بإيد، من غير صور ولا قوالب.</footer>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var cv=$('scene'), S=cv.getContext('2d');
+  var t=0,last=0, soundOn=false;
+  var lamps=[], log=[], motes=[];
+  var N=6;
+
+  function toast(m){var el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(toast._h);toast._h=setTimeout(function(){el.classList.remove('on');},1700);}
+  function clock(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+  function rr(x,y,w,h,r){S.beginPath();S.moveTo(x+r,y);S.arcTo(x+w,y,x+w,y+h,r);S.arcTo(x+w,y+h,x,y+h,r);S.arcTo(x,y+h,x,y,r);S.arcTo(x,y,x+w,y,r);S.closePath();}
+
+  function resize(){
+    var w=cv.clientWidth||1040;
+    var h=Math.max(340,Math.min(580,Math.round(w*0.52)));
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    S.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    if(!lamps.length){
+      for(var i=0;i<N;i++) lamps.push({id:i,on:(i===2),flick:Math.random()*6});
+    }
+    motes=[];
+    for(var j=0;j<12;j++)motes.push({x:Math.random(),y:Math.random(),v:0.00012+Math.random()*0.0003,a:0.03+Math.random()*0.07});
+  }
+
+  function geo(){
+    var W=cv._w,H=cv._h;
+    var stepW=W*0.135, stepH=H*0.115;
+    var baseX=W*0.06, baseY=H*0.90;
+    return {W:W,H:H,stepW:stepW,stepH:stepH,baseX:baseX,baseY:baseY};
+  }
+  function stepAt(g,i){
+    /* step i: tread from x0..x0+stepW at y = baseY - i*stepH */
+    var x0=g.baseX+i*g.stepW;
+    var y=g.baseY-i*g.stepH;
+    return {x0:x0,x1:x0+g.stepW,y:y};
+  }
+  function lampAt(g,i){
+    var s=stepAt(g,i);
+    return {x:s.x0+g.stepW*0.62, y:s.y-g.H*0.135};
+  }
+
+  /* ---------- numbers ---------- */
+  function counts(){var on=0;for(var i=0;i<lamps.length;i++) if(lamps[i].on) on++; return {on:on,off:lamps.length-on};}
+  function paintHud(){
+    var c=counts();
+    $('hudOn').textContent='نور شغال: '+c.on;
+    $('hudOff').textContent='مطفي: '+c.off;
+    $('hudSteps').textContent='درجات: '+lamps.length;
+  }
+  function paintLog(){
+    $('logCount').textContent='سطور السجل: '+log.length;
+    var ul=$('logList');
+    if(!log.length){ul.innerHTML='<li class="muted" id="logEmpty">لسه ما لمستش لمبة.</li>';return;}
+    ul.innerHTML='';
+    for(var i=log.length-1;i>=0;i--){
+      var li=document.createElement('li');
+      var sp=document.createElement('span'); sp.className='t'; sp.textContent=log[i].t;
+      var tx=document.createElement('span'); tx.textContent=log[i].m;
+      li.appendChild(sp); li.appendChild(tx); ul.appendChild(li);
+    }
+  }
+  function addLog(m){ log.push({t:clock(),m:m}); paintLog(); }
+
+  /* ---------- sound ---------- */
+  var AC=null,master=null;
+  function initSound(){
+    if(AC) return;
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain(); master.gain.value=0.0; master.connect(AC.destination);
+  }
+  function buzz(on){
+    if(!AC||!soundOn) return;
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='sawtooth'; o.frequency.value=on?180:120;
+    var f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=900;
+    g.gain.setValueAtTime(0.0,AC.currentTime);
+    g.gain.linearRampToValueAtTime(0.05,AC.currentTime+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.18);
+    o.connect(f); f.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime+0.2);
+  }
+  function stepThud(){
+    if(!AC||!soundOn) return;
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(150,AC.currentTime);
+    o.frequency.exponentialRampToValueAtTime(70,AC.currentTime+0.12);
+    g.gain.setValueAtTime(0.07,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.16);
+    o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime+0.18);
+  }
+  function toggleSound(){
+    initSound(); soundOn=!soundOn;
+    master.gain.setTargetAtTime(soundOn?0.45:0.0,AC.currentTime,0.12);
+    $('btnSound').textContent=soundOn?'اقفل الصوت':'شغّل الصوت';
+  }
+
+  /* ---------- toggling ---------- */
+  function toggleLamp(lp){
+    lp.on=!lp.on;
+    paintHud();
+    buzz(lp.on); stepThud();
+    var c=counts();
+    addLog((lp.on?'ولّعت':'طفيت')+' لمبة الدرجة '+(lp.id+1)+' — نور شغال '+c.on+'، مطفي '+c.off+'.');
+  }
+  function allOn(){ lamps.forEach(function(l){l.on=true;}); paintHud(); addLog('ولّعت كل اللمبات — نور شغال '+counts().on+'، مطفي '+counts().off+'.'); stepThud(); }
+  function allOff(){ lamps.forEach(function(l){l.on=false;}); paintHud(); addLog('طفيت كل اللمبات — نور شغال '+counts().on+'، مطفي '+counts().off+'.'); buzz(false); }
+
+  /* ---------- drawing ---------- */
+  function drawScene(dt){
+    var g=geo(), W=g.W, H=g.H;
+    S.clearRect(0,0,W,H);
+
+    /* wall */
+    var wall=S.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#221d18');wall.addColorStop(0.6,'#2b251d');wall.addColorStop(1,'#141110');
+    S.fillStyle=wall;S.fillRect(0,0,W,H);
+    S.strokeStyle='rgba(255,235,200,.025)';S.lineWidth=1;
+    for(var i=0;i<22;i++){var yy=H*i/22;S.beginPath();S.moveTo(0,yy);S.lineTo(W,yy+1);S.stroke();}
+
+    /* small window with night sky, top-left */
+    var wx=W*0.06, wy=H*0.10, ww=W*0.14, wh=H*0.20;
+    S.fillStyle='#0a1526';
+    S.fillRect(wx,wy,ww,wh);
+    var sky=S.createLinearGradient(0,wy,0,wy+wh);
+    sky.addColorStop(0,'#0d1f3a');sky.addColorStop(1,'#1b3557');
+    S.fillStyle=sky;S.fillRect(wx,wy,ww,wh);
+    for(var st=0;st<9;st++){
+      S.fillStyle='rgba(230,242,255,'+(0.3+0.4*Math.abs(Math.sin(t*0.8+st)))+')';
+      S.beginPath();S.arc(wx+ww*(0.1+((st*17)%9)/10),wy+wh*(0.12+((st*29)%7)/10),1.1,0,6.284);S.fill();
+    }
+    S.strokeStyle='#3a3128';S.lineWidth=Math.max(3,W*0.005);
+    S.strokeRect(wx,wy,ww,wh);
+    S.beginPath();S.moveTo(wx+ww*0.5,wy);S.lineTo(wx+ww*0.5,wy+wh);
+    S.moveTo(wx,wy+wh*0.5);S.lineTo(wx+ww,wy+wh*0.5);S.stroke();
+
+    /* ---- steps ---- */
+    for(var s=N-1;s>=0;s--){
+      var st2=stepAt(g,s);
+      var riserH=g.stepH*0.95;
+      /* front face */
+      var fg=S.createLinearGradient(0,st2.y,0,st2.y+riserH);
+      fg.addColorStop(0,'#5d4326');fg.addColorStop(1,'#33230f');
+      S.fillStyle=fg;
+      S.fillRect(st2.x0,st2.y,st2.x1-st2.x0,riserH);
+      /* grain */
+      S.strokeStyle='rgba(30,20,10,.35)';S.lineWidth=1;
+      for(var gr=1;gr<4;gr++){
+        var gy=st2.y+riserH*gr/4;
+        S.beginPath();S.moveTo(st2.x0,gy);S.lineTo(st2.x1,gy);S.stroke();
+      }
+      /* tread (top surface) */
+      var tg=S.createLinearGradient(0,st2.y-g.stepH*0.16,0,st2.y);
+      tg.addColorStop(0,'#a1784a');tg.addColorStop(1,'#7a5730');
+      S.fillStyle=tg;
+      S.fillRect(st2.x0,st2.y-g.stepH*0.16,st2.x1-st2.x0,g.stepH*0.16);
+      S.fillStyle='rgba(255,236,190,.22)';
+      S.fillRect(st2.x0,st2.y-g.stepH*0.16,st2.x1-st2.x0,H*0.004);
+      /* nosing shadow */
+      S.fillStyle='rgba(0,0,0,.30)';
+      S.fillRect(st2.x0,st2.y,st2.x1-st2.x0,H*0.004);
+    }
+
+    /* ---- lamp light pools (before lamps) ---- */
+    lamps.forEach(function(lp){
+      if(!lp.on) return;
+      var p=lampAt(g,lp.id);
+      var flick=0.92+0.08*Math.sin(t*6+lp.flick);
+      var gl=S.createRadialGradient(p.x,p.y+H*0.10,6,p.x,p.y+H*0.10,g.W*0.26);
+      gl.addColorStop(0,'rgba(255,214,150,'+(0.30*flick)+')');
+      gl.addColorStop(0.5,'rgba(255,206,140,'+(0.12*flick)+')');
+      gl.addColorStop(1,'rgba(255,206,140,0)');
+      S.fillStyle=gl;
+      S.beginPath();S.arc(p.x,p.y+H*0.10,g.W*0.26,0,6.284);S.fill();
+      /* pool on the tread */
+      var st3=stepAt(g,lp.id);
+      S.fillStyle='rgba(255,220,160,'+(0.16*flick)+')';
+      S.fillRect(st3.x0,st3.y-g.stepH*0.16,st3.x1-st3.x0,g.stepH*0.16);
+    });
+
+    /* ---- railing ---- */
+    var last=stepAt(g,N-1);
+    var rx0=g.baseX-W*0.01, ry0=g.baseY-H*0.10;
+    var rx1=last.x1, ry1=last.y-H*0.10;
+    S.strokeStyle='rgba(0,0,0,.30)';S.lineWidth=Math.max(3,W*0.006);
+    S.beginPath();S.moveTo(rx0+W*0.008,ry0+H*0.008);S.lineTo(rx1+W*0.008,ry1+H*0.008);S.stroke();
+    S.strokeStyle='#4a5058';S.lineWidth=Math.max(4,W*0.008);
+    S.beginPath();S.moveTo(rx0,ry0);S.lineTo(rx1,ry1);S.stroke();
+    S.strokeStyle='rgba(255,255,255,.10)';S.lineWidth=2;
+    S.beginPath();S.moveTo(rx0,ry0-H*0.004);S.lineTo(rx1,ry1-H*0.004);S.stroke();
+    for(var b=0;b<=N;b++){
+      var s4=stepAt(g,Math.min(N-1,b));
+      var bx=s4.x0+g.stepW*0.12;
+      var byT=s4.y-g.stepH*0.16;
+      var byH=ry0+(ry1-ry0)*((bx-rx0)/(rx1-rx0));
+      S.strokeStyle='#3f454c';S.lineWidth=Math.max(2.4,W*0.004);
+      S.beginPath();S.moveTo(bx,byT);S.lineTo(bx,byH);S.stroke();
+      S.strokeStyle='rgba(255,255,255,.08)';S.lineWidth=1;
+      S.beginPath();S.moveTo(bx-W*0.0015,byT);S.lineTo(bx-W*0.0015,byH);S.stroke();
+    }
+
+    /* ---- lamps ---- */
+    lamps.forEach(function(lp){
+      var p=lampAt(g,lp.id);
+      /* bracket */
+      S.fillStyle='#2f2a24';
+      S.fillRect(p.x-W*0.003,p.y-H*0.030,W*0.006,H*0.032);
+      /* shade */
+      S.fillStyle=lp.on?'#f2d79a':'#3a332b';
+      S.beginPath();
+      S.moveTo(p.x-W*0.026,p.y+H*0.020);S.lineTo(p.x+W*0.026,p.y+H*0.020);
+      S.lineTo(p.x+W*0.014,p.y-H*0.004);S.lineTo(p.x-W*0.014,p.y-H*0.004);
+      S.closePath();S.fill();
+      S.strokeStyle='rgba(20,16,12,.6)';S.lineWidth=1;S.stroke();
+      /* bulb glow */
+      if(lp.on){
+        var flick=0.9+0.1*Math.sin(t*7+lp.flick);
+        S.fillStyle='rgba(255,236,190,'+(0.9*flick)+')';
+        S.beginPath();S.ellipse(p.x,p.y+H*0.024,W*0.016,H*0.007,0,0,6.284);S.fill();
+        var core=S.createRadialGradient(p.x,p.y+H*0.026,1,p.x,p.y+H*0.026,W*0.055);
+        core.addColorStop(0,'rgba(255,240,200,.55)');core.addColorStop(1,'rgba(255,240,200,0)');
+        S.fillStyle=core;
+        S.beginPath();S.arc(p.x,p.y+H*0.026,W*0.055,0,6.284);S.fill();
+      }
+    });
+
+    /* dust in the air */
+    motes.forEach(function(mt){
+      mt.y-=mt.v; if(mt.y<0)mt.y=1;
+      var anyOn=counts().on>0;
+      S.fillStyle='rgba(255,236,200,'+(mt.a*(anyOn?1.6:0.6))+')';
+      S.beginPath();S.arc(mt.x*W,mt.y*H,1.1,0,6.284);S.fill();
+    });
+  }
+
+  /* ---------- loop ---------- */
+  function loop(ts){
+    if(!last) last=ts;
+    var dt=Math.min(48,ts-last); last=ts;
+    t+=dt/1000;
+    try{ drawScene(dt); }catch(err){ window.__drawErr=String(err&&err.stack||err); }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- events ---------- */
+  cv.addEventListener('pointerdown',function(e){
+    var r=cv.getBoundingClientRect();
+    var x=(e.clientX-r.left)*(cv._w/r.width);
+    var y=(e.clientY-r.top)*(cv._h/r.height);
+    var g=geo(), best=null, bd=1e9;
+    lamps.forEach(function(lp){
+      var p=lampAt(g,lp.id);
+      var d=Math.hypot(p.x-x,p.y-y+H*0.01);
+      if(d<bd){bd=d;best=lp;}
+    });
+    if(best && bd<Math.max(W2(g)*0.05,g.H*0.09)){ toggleLamp(best); return; }
+    toast('دوس على اللمبة نفسها');
+  });
+  function W2(g){return g.W;}
+  $('btnAll').addEventListener('click',allOn);
+  $('btnNone').addEventListener('click',allOff);
+  $('btnSound').addEventListener('click',toggleSound);
+  $('btnWipe').addEventListener('click',function(){log=[];paintLog();toast('السجل اتمسح — العدّاد زي ما هو');});
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){
+    b.addEventListener('click',function(){
+      Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(x){x.classList.remove('on');});
+      Array.prototype.forEach.call(document.querySelectorAll('main section'),function(x){x.classList.remove('on');});
+      b.classList.add('on'); $(b.getAttribute('data-go')).classList.add('on');
+    });
+  });
+  window.addEventListener('resize',function(){resize();});
+
+  window.__sallam={state:function(){
+    var c=counts();
+    return {on:c.on, hudOn:parseInt($('hudOn').textContent.replace(/\D/g,''),10),
+      off:c.off, hudOff:parseInt($('hudOff').textContent.replace(/\D/g,''),10),
+      steps:lamps.length,
+      lampsOn:lamps.filter(function(l){return l.on;}).map(function(l){return l.id+1;}),
+      logRows:$('logList').querySelectorAll('li').length,
+      logEntries:log.length,
+      logCount:parseInt($('logCount').textContent.replace(/\D/g,''),10)};
+  }};
+
+  resize(); paintHud(); paintLog(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
