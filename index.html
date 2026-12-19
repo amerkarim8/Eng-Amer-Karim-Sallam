@@ -369,7 +369,7 @@
     var g=geo(), best=null, bd=1e9;
     lamps.forEach(function(lp){
       var p=lampAt(g,lp.id);
-      var d=Math.hypot(p.x-x,p.y-y+H*0.01);
+      var d=Math.hypot(p.x-x,p.y-y+g.H*0.01);
       if(d<bd){bd=d;best=lp;}
     });
     if(best && bd<Math.max(W2(g)*0.05,g.H*0.09)){ toggleLamp(best); return; }
